@@ -10,7 +10,7 @@ mod response;
 
 pub use crate::{asynchronous::download_patent_xml, error::UsptoApiError};
 
-/// The user agent indicated to the USPTO when   
+/// The user agent indicated to the USPTO when making a request.
 const USER_AGENT_STR: &str = "rust_uspto_api/0.0.1";
 
 /// The USPTO API endpoint that we use to search for patent numbers
