@@ -25,6 +25,9 @@ impl UsptoClient {
     Ok(Self { client })
   }
 
+  /// Downloads the XML for the `patent_number` provided to the location `xml_path`. The
+  /// `patent_number` should be a U.S. patent number without the country code or any
+  /// punctuation.
   pub async fn download_xml<T: AsRef<Path>>(
     &self,
     patent_number: &str,
@@ -78,7 +81,9 @@ impl UsptoClient {
   }
 }
 
-/// Downloads the XML for the `patent_number` provided to the location `xml_path`.
+/// Downloads the XML for the `patent_number` provided to the location `xml_path`. The
+/// `patent_number` should be a U.S. patent number without the country code or any
+/// punctuation.
 ///
 /// This function will only work if an API key is provided. This API key can be obtained
 /// from the USPTO and should be kept secret because it is not easy to change.
