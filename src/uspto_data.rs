@@ -1,6 +1,29 @@
 use reqwest::header::{HeaderMap, HeaderValue};
+use serde::Deserialize;
 
 use crate::UsptoApiError;
+
+/// Response returned by the USPTO Patent File Wrapper search API.
+#[derive(Debug, Deserialize)]
+pub struct FileWrapperResponse {
+  pub count: u32,
+  #[serde(rename = "patentFileWrapperDataBag")]
+  pub patent_file_wrapper_data_bag: Vec<FileWrapperBag>,
+}
+
+/// Represents a file wrapper entry containing metadata.
+#[derive(Debug, Deserialize)]
+pub struct FileWrapperBag {
+  #[serde(rename = "grantDocumentMetaData")]
+  pub grant_document_meta_data: Option<GrantDocMeta>,
+}
+
+/// Metadata describing a grant document, includes the URI for its XML.
+#[derive(Debug, Deserialize)]
+pub struct GrantDocMeta {
+  #[serde(rename = "fileLocationURI")]
+  pub file_location_uri: String,
+}
 
 /// Prepares HTTP headers that include the provided `api_key` as `X-API-KEY` to authenticate
 /// with the USPTO.
