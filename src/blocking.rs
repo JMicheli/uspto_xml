@@ -3,7 +3,7 @@ use std::{fs, path::Path};
 use reqwest::blocking::Client as ReqwestClient;
 
 use crate::{
-  USER_AGENT_STR, USPTO_SEARCH_ENDPOINT, UsptoApiError,
+  USER_AGENT_STR, USPTO_SEARCH_ENDPOINT, UsptoApiError, get_application_endpoint,
   uspto_data::{FileWrapperResponse, construct_headers, construct_query_params},
 };
 
@@ -11,6 +11,9 @@ use crate::{
 /// from the USPTO's API given an API key and a target patent number.
 ///
 /// **This client will block until a download is complete.**
+///
+/// To create a client, an API key must be provided, without which it is not
+/// possible to make requests to the USPTO's API.
 pub struct UsptoClient {
   client: ReqwestClient,
 }
@@ -32,7 +35,7 @@ impl UsptoClient {
   /// punctuation.
   ///
   /// **This function will block until the download is complete.**
-  pub fn download_xml<T: AsRef<Path>>(
+  pub fn download_patent_xml<T: AsRef<Path>>(
     &self,
     patent_number: &str,
     xml_path: T,
@@ -49,10 +52,46 @@ impl UsptoClient {
       .text()
       .map_err(UsptoApiError::ResponseReadFailed)?;
 
+    self.download_xml_from_json(xml_path, &docs_json, patent_number)
+  }
+
+  /// Downloads the XML for the `application_number` provided to the location `xml_path`. The
+  /// `application_number` should be a U.S. application number (not publication number) without
+  /// any punctuation.
+  ///
+  /// **This function will block until the download is complete.**
+  pub fn download_application_xml<T: AsRef<Path>>(
+    &self,
+    application_number: &str,
+    xml_path: T,
+  ) -> Result<(), UsptoApiError> {
+    // Send a request to get the JSON associated with the provided patent number
+    let docs_json = self
+      .client
+      .get(get_application_endpoint(application_number))
+      .send()
+      .map_err(UsptoApiError::SendError)?
+      .error_for_status()
+      .map_err(UsptoApiError::HttpError)?
+      .text()
+      .map_err(UsptoApiError::ResponseReadFailed)?;
+
+    self.download_xml_from_json(xml_path, &docs_json, application_number)
+  }
+
+  /// Internal helper function that parses `docs_json`, extracts the XML URI, and downloads it to
+  /// the provided `xml_path`. Returns [`Err`] if the parsed response contains no results or if any
+  /// of the download operations fail. Returns [`Ok`] if the download succeeeds.
+  fn download_xml_from_json<T: AsRef<Path>>(
+    &self,
+    xml_path: T,
+    docs_json: &str,
+    search_input: &str,
+  ) -> Result<(), UsptoApiError> {
     // Parse the received JSON and check that it included results
-    let parsed: FileWrapperResponse = serde_json::from_str(&docs_json)?;
+    let parsed: FileWrapperResponse = serde_json::from_str(docs_json)?;
     if parsed.count < 1 {
-      return Err(UsptoApiError::NoSearchResults(patent_number.to_string()));
+      return Err(UsptoApiError::NoSearchResults(search_input.to_string()));
     }
 
     // Extract the URI for the patent XML
@@ -81,9 +120,9 @@ impl UsptoClient {
   }
 }
 
-/// Downloads the XML for the `patent_number` provided to the location `xml_path`. The
-/// `patent_number` should be a U.S. patent number without the country code or any
-/// punctuation.
+/// Downloads the XML for the `application_number` provided to the location `xml_path`. The
+/// `application_number` should be a U.S. application number (not publication number) without
+/// any punctuation.
 ///
 /// **This function will block until the download is complete.**
 ///
@@ -98,5 +137,13 @@ pub fn download_patent_xml<T: AsRef<Path>>(
   xml_path: T,
   api_key: &str,
 ) -> Result<(), UsptoApiError> {
-  UsptoClient::new(api_key)?.download_xml(patent_number, xml_path)
+  UsptoClient::new(api_key)?.download_patent_xml(patent_number, xml_path)
+}
+
+pub fn download_application_xml<T: AsRef<Path>>(
+  application_number: &str,
+  xml_path: T,
+  api_key: &str,
+) -> Result<(), UsptoApiError> {
+  UsptoClient::new(api_key)?.download_application_xml(application_number, xml_path)
 }

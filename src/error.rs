@@ -14,7 +14,7 @@ pub enum UsptoApiError {
   ResponseReadFailed(reqwest::Error),
   #[error("Deserializing the USPTO's response JSON failed: {0}")]
   JsonDeserializationFailed(#[from] serde_json::Error),
-  #[error("No results found for the input patent number: {0}")]
+  #[error("No results found for the input: {0}")]
   NoSearchResults(String),
   #[error("Failed to find a file URI in the USPTO API response")]
   FileUriNotFound,
