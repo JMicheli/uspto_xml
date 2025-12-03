@@ -11,6 +11,12 @@ pub struct FileWrapperResponse {
   pub patent_file_wrapper_data_bag: Vec<FileWrapperBag>,
 }
 
+impl FileWrapperResponse {
+  pub const fn is_empty(&self) -> bool {
+    self.count == 0
+  }
+}
+
 /// Represents a file wrapper entry containing metadata.
 #[derive(Debug, Deserialize)]
 pub struct FileWrapperBag {

@@ -90,7 +90,7 @@ impl UsptoClient {
   ) -> Result<(), UsptoApiError> {
     // Parse the received JSON and check that it included results
     let parsed: FileWrapperResponse = serde_json::from_str(docs_json)?;
-    if parsed.count < 1 {
+    if parsed.is_empty() {
       return Err(UsptoApiError::NoSearchResults(search_input.to_string()));
     }
 
