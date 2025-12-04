@@ -2,7 +2,7 @@
 pub enum UsptoApiError {
   #[error("Invalid header value provided: {0}")]
   InvalidHeaderValue(#[from] reqwest::header::InvalidHeaderValue),
-  #[error("An USPTO API key is required to make USPTO requests.")]
+  #[error("A USPTO API key is required to make USPTO requests")]
   MissingApiKey,
   #[error("Error building the reqwest client: {0}")]
   ClientBuildError(reqwest::Error),
