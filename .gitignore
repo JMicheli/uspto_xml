@@ -1,2 +1,6 @@
 # Build results
 /target
+
+# Environment variable files
+# (Used for setting API key for tests)
+*.env
