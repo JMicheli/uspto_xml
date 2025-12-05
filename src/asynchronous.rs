@@ -63,7 +63,7 @@ impl UsptoClient {
     application_number: &str,
     xml_path: T,
   ) -> Result<(), UsptoApiError> {
-    // Send a request to get the JSON associated with the provided patent number
+    // Send a request to get the JSON associated with the provided application number
     let docs_json = self
       .client
       .get(get_application_endpoint(application_number))
