@@ -11,8 +11,12 @@ on:
 
 jobs:
   test:
-    name: Test
+    name: Run tests
     runs-on: ubuntu-latest
+
+    env:
+      USPTO_API_KEY: ${{ secrets.USPTO_API_KEY }}
+      RUST_BACKTRACE: 1
 
     steps:
       - name: Checkout repository
