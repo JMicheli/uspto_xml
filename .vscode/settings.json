@@ -6,6 +6,11 @@
   "rust-analyzer.check.command": "clippy",
   "rust-analyzer.cargo.features": ["blocking"],
 
+  "[github-actions-workflow]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+  },
+
   "[markdown]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode",
