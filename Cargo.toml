@@ -1,7 +1,11 @@
 [package]
 name = "uspto_api"
 version = "0.1.0"
+description = "A library for downloading patent and application XML from the USPTO."
 edition = "2024"
+license-file = "LICENSE.txt"
+repository = "https://github.com/jmicheli/uspto_api/"
+readme = "README.md"
 
 [dependencies]
 reqwest = "0.12.24"

@@ -74,4 +74,5 @@ exactly the same, except that there is no need to `await` blocking calls.
 
 ## License
 
-TODO - Add one
+This library is licensed under the Apache License v2.0. See
+[LICENSE.txt](./LICENSE.txt) for more information.
