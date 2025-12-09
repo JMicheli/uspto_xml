@@ -7,18 +7,27 @@ use crate::{
   uspto_data::{FileWrapperResponse, construct_headers, construct_query_params},
 };
 
-/// A wrapper for [`reqwest::blocking::Client`] which allows patent XML to be downloaded
-/// from the USPTO's API given an API key and a target patent number.
+/// A wrapper for [`reqwest::blocking::Client`] that enables downloading patent XML from the USPTO
+/// API.
 ///
-/// **This client will block until a download is complete.**
+/// **This client blocks until a download is complete.**
 ///
-/// To create a client, an API key must be provided, without which it is not
-/// possible to make requests to the USPTO's API.
+/// An API key is required to create a client and make requests to the USPTO API.
+///
+/// # Example
+///
+/// ```rust,no_run
+/// # use uspto_xml::blocking::UsptoClient;
+/// let client = UsptoClient::new("YOUR_API_KEY").unwrap();
+/// ```
 pub struct UsptoClient {
   client: ReqwestClient,
 }
 
 impl UsptoClient {
+  /// Creates a new [`UsptoClient`] with the provided API key.
+  ///
+  /// Returns [`UsptoApiError`] if the API key is invalid or the client cannot be built.
   pub fn new(api_key: &str) -> Result<Self, UsptoApiError> {
     let headers = construct_headers(api_key)?;
     let client = ReqwestClient::builder()
@@ -30,11 +39,13 @@ impl UsptoClient {
     Ok(Self { client })
   }
 
-  /// Downloads the XML for the `patent_number` provided to the location `xml_path`. The
-  /// `patent_number` should be a U.S. patent number without the country code or any
-  /// punctuation.
+  /// Downloads the XML for the specified `patent_number` to `xml_path`.
   ///
-  /// **This function will block until the download is complete.**
+  /// **This function blocks until the download is complete.**
+  ///
+  /// The `patent_number` must be a U.S. patent number without the country code or punctuation.
+  ///
+  /// Returns [`UsptoApiError`] if the download fails or the file cannot be written.
   pub fn download_patent_xml<T: AsRef<Path>>(
     &self,
     patent_number: &str,
@@ -55,11 +66,14 @@ impl UsptoClient {
     self.download_xml_from_json(xml_path, &docs_json, patent_number)
   }
 
-  /// Downloads the XML for the `application_number` provided to the location `xml_path`. The
-  /// `application_number` should be a U.S. application number (not publication number) without
-  /// any punctuation.
+  /// Downloads the XML for the specified `application_number` to `xml_path`.
   ///
-  /// **This function will block until the download is complete.**
+  /// **This function blocks until the download is complete.**
+  ///
+  /// The `application_number` must be a U.S. application number (not publication number) without
+  /// punctuation.
+  ///
+  /// Returns [`UsptoApiError`] if the download fails or the file cannot be written.
   pub fn download_application_xml<T: AsRef<Path>>(
     &self,
     application_number: &str,
@@ -120,18 +134,18 @@ impl UsptoClient {
   }
 }
 
-/// Downloads the XML for the `application_number` provided to the location `xml_path`. The
-/// `application_number` should be a U.S. application number (not publication number) without
-/// any punctuation.
+/// Downloads the XML for the specified `patent_number` to `xml_path`.
 ///
-/// **This function will block until the download is complete.**
+/// **This function blocks until the download is complete.**
 ///
-/// This function will only work if an API key is provided. This API key can be obtained
-/// from the USPTO and should be kept secret because it is not easy to change.
+/// The `patent_number` must be a U.S. patent number without the country code or punctuation. An API
+/// key is required. This key can be obtained from the USPTO and should be kept secret.
 ///
-/// This function will create a [`UsptoClient`] and use it to complete a single download. If
-/// multiple downloads are desired, it is better practice to create a single [`UsptoClient`]
-/// and only drop it when you have finished downloading.
+/// Returns [`UsptoApiError`] if the client creation fails, the download fails, or the file cannot
+/// be written.
+///
+/// This function creates a [`UsptoClient`] for a single download. If multiple downloads are
+/// required, creating a single [`UsptoClient`] is more efficient.
 pub fn download_patent_xml<T: AsRef<Path>>(
   patent_number: &str,
   xml_path: T,
@@ -140,6 +154,19 @@ pub fn download_patent_xml<T: AsRef<Path>>(
   UsptoClient::new(api_key)?.download_patent_xml(patent_number, xml_path)
 }
 
+/// Downloads the XML for the specified `application_number` to `xml_path`.
+///
+/// **This function blocks until the download is complete.**
+///
+/// The `application_number` must be a U.S. application number (not publication number) without the
+/// country code or punctuation. An API key is required. This key can be obtained
+/// from the USPTO and should be kept secret.
+///
+/// Returns [`UsptoApiError`] if the client creation fails, the download fails, or the file cannot
+/// be written.
+///
+/// This function creates a [`UsptoClient`] for a single download. If multiple downloads are
+/// required, creating a single [`UsptoClient`] is more efficient.
 pub fn download_application_xml<T: AsRef<Path>>(
   application_number: &str,
   xml_path: T,

@@ -2,6 +2,7 @@
   "[rust]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "rust-lang.rust-analyzer",
+    "editor.rulers": [100],
   },
   "rust-analyzer.check.command": "clippy",
   "rust-analyzer.cargo.features": ["blocking"],

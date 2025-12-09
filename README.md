@@ -1,13 +1,12 @@
 # USPTO XML
 
 A Rust client for downloading XML from the USPTO's Open Data Portal API. It
-provides a convenient way to and fetch patent and patent application XML
-documents.
+provides a convenient way to fetch patent and patent application XML documents.
 
 ## Installation
 
 The library can be installed using `cargo add uspto_xml` or by adding the
-following to your Cargo.toml file:
+following to your `Cargo.toml` file:
 
 ```toml
 [dependencies]
@@ -64,10 +63,10 @@ the `blocking` feature:
 
 ```toml
 [dependencies]
-uspto_api = { version = "0.1.0", features = ["blocking"] }
+uspto_xml = { version = "0.1.0", features = ["blocking"] }
 ```
 
-The blocking functionality is available in `uspto_api::blocking`. The pattern is
+The blocking functionality is available in `uspto_xml::blocking`. The pattern is
 exactly the same, except that there is no need to `await` blocking calls.
 
 ## License

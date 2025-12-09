@@ -1,3 +1,4 @@
+/// Errors that can occur when interacting with the USPTO API.
 #[derive(thiserror::Error, Debug)]
 pub enum UsptoApiError {
   #[error("Invalid header value provided: {0}")]
