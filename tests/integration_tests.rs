@@ -8,6 +8,9 @@ const TEST_APPLICATION: &str = "16554391";
 
 /// Loads environment variables from a .env file and pulls in the
 /// `USPTO_API_KEY` variable. Panics if it's not set.
+///
+/// During Github Actions testing this gets set using a secret since there's no default
+/// .env file.
 pub fn setup_api_key() -> String {
   dotenv::dotenv().ok();
   env::var("USPTO_API_KEY").expect("USPTO_API_KEY must be set")
