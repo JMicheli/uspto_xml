@@ -1,3 +1,11 @@
+//! Contains the blocking version of [`UsptoClient`]. This module is only availalbe if the feature
+//! `blocking` is enabled. Enable it by adding the feature to `Cargo.toml`. E.g.,
+//!
+//! ```toml
+//! [dependencies]
+//! uspto_xml = { version = "0.1.0", features = ["blocking"] }
+//! ```
+
 use std::{fs, path::Path};
 
 use reqwest::blocking::Client as ReqwestClient;

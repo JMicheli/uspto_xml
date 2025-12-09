@@ -1,3 +1,5 @@
+//! Defines the [`UsptoApiError`] enum for the library.
+
 /// Errors that can occur when interacting with the USPTO API.
 #[derive(thiserror::Error, Debug)]
 pub enum UsptoApiError {

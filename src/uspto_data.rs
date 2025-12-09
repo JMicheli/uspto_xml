@@ -1,3 +1,5 @@
+//! An un-exported module containing various types for interacting with the USPTO's API.
+
 use reqwest::header::{HeaderMap, HeaderValue};
 use serde::Deserialize;
 

@@ -1,3 +1,6 @@
+//! This is an internal module defining the asynchronous [`UsptoClient`]. Its members are exported
+//! from the `lib.rs` module.
+
 use std::{fs, path::Path};
 
 use reqwest::Client as ReqwestClient;
