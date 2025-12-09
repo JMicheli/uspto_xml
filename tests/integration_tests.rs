@@ -19,7 +19,7 @@ async fn test_async_patent_download() {
   let temp_dir = tempdir().unwrap();
   let file_path = temp_dir.path().join("async_patent.xml");
 
-  uspto_api::download_patent_xml(TEST_PATENT, &file_path, &api_key)
+  uspto_xml::download_patent_xml(TEST_PATENT, &file_path, &api_key)
     .await
     .unwrap();
 
@@ -33,7 +33,7 @@ async fn test_async_application_download() {
   let temp_dir = tempdir().unwrap();
   let file_path = temp_dir.path().join("async_application.xml");
 
-  uspto_api::download_application_xml(TEST_APPLICATION, &file_path, &api_key)
+  uspto_xml::download_application_xml(TEST_APPLICATION, &file_path, &api_key)
     .await
     .unwrap();
 
@@ -48,7 +48,7 @@ fn test_blocking_patent_download() {
   let temp_dir = tempdir().unwrap();
   let file_path = temp_dir.path().join("blocking_patent.xml");
 
-  uspto_api::blocking::download_patent_xml(TEST_PATENT, &file_path, &api_key).unwrap();
+  uspto_xml::blocking::download_patent_xml(TEST_PATENT, &file_path, &api_key).unwrap();
 
   assert!(file_path.exists(), "File was not created");
   assert!(fs::metadata(file_path).unwrap().len() > 0, "File is empty");
@@ -61,7 +61,7 @@ fn test_blocking_application_download() {
   let temp_dir = tempdir().unwrap();
   let file_path = temp_dir.path().join("blocking_application.xml");
 
-  uspto_api::blocking::download_application_xml(TEST_APPLICATION, &file_path, &api_key).unwrap();
+  uspto_xml::blocking::download_application_xml(TEST_APPLICATION, &file_path, &api_key).unwrap();
 
   assert!(file_path.exists(), "File was not created");
   assert!(fs::metadata(file_path).unwrap().len() > 0, "File is empty");

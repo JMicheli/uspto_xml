@@ -1,17 +1,17 @@
-# USPTO API (working title)
+# USPTO XML
 
-A Rust client for the USPTO's Open Data Portal API. This library provides a
-convenient way to locate for and download patent and patent application XML
+A Rust client for downloading XML from the USPTO's Open Data Portal API. It
+provides a convenient way to and fetch patent and patent application XML
 documents.
 
 ## Installation
 
-The library can be installed using `cargo add uspto_api` or by adding the
+The library can be installed using `cargo add uspto_xml` or by adding the
 following to your Cargo.toml file:
 
 ```toml
 [dependencies]
-uspto_api = "0.1.0"
+uspto_xml = "0.1.0"
 ```
 
 ## Usage
@@ -40,7 +40,7 @@ async fn main() {
   let xml_path = "patent.xml";
   let api_key = "YOUR_USPTO_API_KEY";
 
-  uspto_api::download_patent_xml(patent_number, xml_path, api_key).await.unwrap();
+  uspto_xml::download_patent_xml(patent_number, xml_path, api_key).await.unwrap();
 }
 ```
 
@@ -49,11 +49,9 @@ for each one by instead creating a `UsptoClient` and only dropping it once you
 have finished downloading XML.
 
 ```rust,no_run
-use uspto_api;
-
 #[tokio::main]
 async fn main()  {
-  let client = uspto_api::UsptoClient::new("YOUR_USPTO_API_KEY").unwrap();
+  let client = uspto_xml::UsptoClient::new("YOUR_USPTO_API_KEY").unwrap();
   client.download_patent_xml("9472120", "patent.xml").await.unwrap();
   client.download_application_xml("16554391", "application.xml").await.unwrap();
 }

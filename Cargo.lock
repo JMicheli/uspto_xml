@@ -1170,7 +1170,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "uspto_api"
+name = "uspto_xml"
 version = "0.1.0"
 dependencies = [
  "dotenv",
