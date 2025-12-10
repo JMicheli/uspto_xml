@@ -7,7 +7,7 @@ keywords = ["uspto", "patent", "downloader"]
 categories = ["api-bindings"]
 edition = "2024"
 license = "Apache-2.0"
-repository = "https://github.com/jmicheli/uspto_api/"
+repository = "https://github.com/jmicheli/uspto_xml/"
 readme = "README.md"
 include = [
   "Cargo.toml",
