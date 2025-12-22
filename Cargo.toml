@@ -1,6 +1,6 @@
 [package]
 name = "uspto_xml"
-version = "0.1.1"
+version = "0.2.0"
 description = "A library for downloading patent and application XML from the USPTO."
 authors = ["Joseph W. Micheli <josephwmicheli@gmail.com>"]
 keywords = ["uspto", "patent", "downloader"]
