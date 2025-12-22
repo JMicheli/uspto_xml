@@ -3,7 +3,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! uspto_xml = { version = "0.1.0", features = ["blocking"] }
+//! uspto_xml = { version = "0.1.1", features = ["blocking"] }
 //! ```
 
 use std::{fs, path::Path};

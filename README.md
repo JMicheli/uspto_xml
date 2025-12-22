@@ -10,7 +10,7 @@ following to your `Cargo.toml` file:
 
 ```toml
 [dependencies]
-uspto_xml = "0.1.0"
+uspto_xml = "0.1.1"
 ```
 
 ## Usage
@@ -63,7 +63,7 @@ the `blocking` feature:
 
 ```toml
 [dependencies]
-uspto_xml = { version = "0.1.0", features = ["blocking"] }
+uspto_xml = { version = "0.1.1", features = ["blocking"] }
 ```
 
 The blocking functionality is available in `uspto_xml::blocking`. The pattern is

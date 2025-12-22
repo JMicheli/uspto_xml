@@ -8,7 +8,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! uspto_xml = "0.1.0"
+//! uspto_xml = "0.1.1"
 //! ```
 //!
 //! # Usage
@@ -38,7 +38,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! uspto_xml = { version = "0.1.0", features = ["blocking"] }
+//! uspto_xml = { version = "0.1.1", features = ["blocking"] }
 //! ```
 //!
 //! The blocking functionality is available in the [`blocking`] module.
@@ -59,7 +59,7 @@ pub use crate::{
 };
 
 /// The user agent indicated to the USPTO when making a request.
-const USER_AGENT_STR: &str = "rust_uspto_api/0.1.0";
+const USER_AGENT_STR: &str = "rust_uspto_api/0.1.1";
 
 /// The USPTO API endpoint that we use to search for patent numbers.
 const USPTO_SEARCH_ENDPOINT: &str = "https://api.uspto.gov/api/v1/patent/applications/search";
