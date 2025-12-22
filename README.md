@@ -25,7 +25,7 @@ The default client is asynchronous and designed to work with runtimes like
 `tokio`.
 
 If performing a one-off download, the easiest approach is to use the
-`download_patent_xml` or `download_application_xml` functions.
+`download_patent_xml_to_file` or `download_application_xml_to_file` functions.
 
 Note that the patent number or application number should be provided without any
 punctuation (e.g., commas) or country code (e.g., the "US" that precedes a
@@ -39,9 +39,12 @@ async fn main() {
   let xml_path = "patent.xml";
   let api_key = "YOUR_USPTO_API_KEY";
 
-  uspto_xml::download_patent_xml(patent_number, xml_path, api_key).await.unwrap();
+  uspto_xml::download_patent_xml_to_file(patent_number, xml_path, api_key).await.unwrap();
 }
 ```
+
+The `download_patent_xml` and `download_application_xml` functions are also
+provided if you want to recieve XML as a `String` without writing it anywhere.
 
 If you intend to make multiple requests, you can avoid re-creating the client
 for each one by instead creating a `UsptoClient` and only dropping it once you
@@ -51,8 +54,8 @@ have finished downloading XML.
 #[tokio::main]
 async fn main()  {
   let client = uspto_xml::UsptoClient::new("YOUR_USPTO_API_KEY").unwrap();
-  client.download_patent_xml("9472120", "patent.xml").await.unwrap();
-  client.download_application_xml("16554391", "application.xml").await.unwrap();
+  client.download_patent_xml_to_file("9472120", "patent.xml").await.unwrap();
+  client.download_application_xml_to_file("16554391", "application.xml").await.unwrap();
 }
 ```
 

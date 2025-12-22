@@ -1174,6 +1174,7 @@ name = "uspto_xml"
 version = "0.1.1"
 dependencies = [
  "dotenv",
+ "once_cell",
  "reqwest",
  "serde",
  "serde_json",

@@ -39,18 +39,12 @@ impl UsptoClient {
     Ok(Self { client })
   }
 
-  /// Downloads the XML for the specified `patent_number` to `xml_path`.
-  ///
-  /// **This function blocks until the download is complete.**
+  /// Downloads the XML for the specified `patent_number` and returns it if successful.
   ///
   /// The `patent_number` must be a U.S. patent number without the country code or punctuation.
   ///
-  /// Returns [`UsptoApiError`] if the download fails or the file cannot be written.
-  pub async fn download_patent_xml<T: AsRef<Path>>(
-    &self,
-    patent_number: &str,
-    xml_path: T,
-  ) -> Result<(), UsptoApiError> {
+  /// Returns [`UsptoApiError`] if the download fails.
+  pub async fn download_patent_xml(&self, patent_number: &str) -> Result<String, UsptoApiError> {
     // Send a request to get the JSON associated with the provided patent number
     let docs_json = self
       .client
@@ -65,22 +59,33 @@ impl UsptoClient {
       .await
       .map_err(UsptoApiError::ResponseReadFailed)?;
 
-    self
-      .download_xml_from_json(xml_path, &docs_json, patent_number)
-      .await
+    self.download_xml_from_json(&docs_json, patent_number).await
   }
 
-  /// Downloads the XML for the specified `application_number` to `xml_path`.
+  /// Downloads the XML for the specified `patent_number` to `xml_path`.
+  ///
+  /// The `patent_number` must be a U.S. patent number without the country code or punctuation.
+  ///
+  /// Returns [`UsptoApiError`] if the download fails or the file cannot be written.
+  pub async fn download_patent_xml_to_file<T: AsRef<Path>>(
+    &self,
+    patent_number: &str,
+    xml_path: T,
+  ) -> Result<(), UsptoApiError> {
+    let xml_text = self.download_patent_xml(patent_number).await?;
+    fs::write(xml_path, xml_text).map_err(std::convert::Into::into)
+  }
+
+  /// Downloads the XML for the specified `application_number` and returns it if successful.
   ///
   /// The `application_number` must be a U.S. application number (not publication number) without
   /// punctuation.
   ///
-  /// Returns [`UsptoApiError`] if the download fails or the file cannot be written.
-  pub async fn download_application_xml<T: AsRef<Path>>(
+  /// Returns [`UsptoApiError`] if the download fails.
+  pub async fn download_application_xml(
     &self,
     application_number: &str,
-    xml_path: T,
-  ) -> Result<(), UsptoApiError> {
+  ) -> Result<String, UsptoApiError> {
     // Send a request to get the JSON associated with the provided application number
     let docs_json = self
       .client
@@ -95,19 +100,33 @@ impl UsptoClient {
       .map_err(UsptoApiError::ResponseReadFailed)?;
 
     self
-      .download_xml_from_json(xml_path, &docs_json, application_number)
+      .download_xml_from_json(&docs_json, application_number)
       .await
   }
 
-  /// Internal helper function that parses `docs_json`, extracts the XML URI, and downloads it to
-  /// the provided `xml_path`. Returns [`Err`] if the parsed response contains no results or if any
-  /// of the download operations fail. Returns [`Ok`] if the download succeeeds.
-  async fn download_xml_from_json<T: AsRef<Path>>(
+  /// Downloads the XML for the specified `application_number` to `xml_path`.
+  ///
+  /// The `application_number` must be a U.S. application number (not publication number) without
+  /// punctuation.
+  ///
+  /// Returns [`UsptoApiError`] if the download fails or the file cannot be written.
+  pub async fn download_application_xml_to_file<T: AsRef<Path>>(
     &self,
+    application_number: &str,
     xml_path: T,
+  ) -> Result<(), UsptoApiError> {
+    let xml_text = self.download_application_xml(application_number).await?;
+    fs::write(xml_path, xml_text).map_err(std::convert::Into::into)
+  }
+
+  /// Internal helper function that parses `docs_json`, extracts the XML URI, and returns it as a
+  /// [`String`]. Returns [`Err`] if the parsed response contains no results or if any of the
+  /// download operations fail. Returns [`Ok`] if the download succeeeds.
+  async fn download_xml_from_json(
+    &self,
     docs_json: &str,
     search_input: &str,
-  ) -> Result<(), UsptoApiError> {
+  ) -> Result<String, UsptoApiError> {
     // Parse the received JSON and check that it included results
     let parsed: FileWrapperResponse = serde_json::from_str(docs_json)?;
     if parsed.is_empty() {
@@ -124,7 +143,7 @@ impl UsptoClient {
       .ok_or_else(|| UsptoApiError::FileUriNotFound)?;
 
     // Request the XML
-    let xml_text = self
+    self
       .client
       .get(&file_location_uri)
       .send()
@@ -134,12 +153,26 @@ impl UsptoClient {
       .map_err(UsptoApiError::HttpError)?
       .text()
       .await
-      .map_err(UsptoApiError::ResponseReadFailed)?;
-
-    fs::write(xml_path, xml_text)?;
-
-    Ok(())
+      .map_err(UsptoApiError::ResponseReadFailed)
   }
+}
+
+/// Downloads the XML for the specified `patent_number` and returns it if successful.
+///
+/// The `patent_number` must be a U.S. patent number without the country code or punctuation. An API
+/// key is required. This key can be obtained from the USPTO and should be kept secret.
+///
+/// Returns [`UsptoApiError`] if the client creation fails or the download fails.
+///
+/// This function creates a [`UsptoClient`] for a single download. If multiple downloads are
+/// required, creating a single [`UsptoClient`] is more efficient.
+pub async fn download_patent_xml(
+  patent_number: &str,
+  api_key: &str,
+) -> Result<String, UsptoApiError> {
+  UsptoClient::new(api_key)?
+    .download_patent_xml(patent_number)
+    .await
 }
 
 /// Downloads the XML for the specified `patent_number` to `xml_path`.
@@ -152,13 +185,32 @@ impl UsptoClient {
 ///
 /// This function creates a [`UsptoClient`] for a single download. If multiple downloads are
 /// required, creating a single [`UsptoClient`] is more efficient.
-pub async fn download_patent_xml<T: AsRef<Path>>(
+pub async fn download_patent_xml_to_file<T: AsRef<Path>>(
   patent_number: &str,
   xml_path: T,
   api_key: &str,
 ) -> Result<(), UsptoApiError> {
   UsptoClient::new(api_key)?
-    .download_patent_xml(patent_number, xml_path)
+    .download_patent_xml_to_file(patent_number, xml_path)
+    .await
+}
+
+/// Downloads the XML for the specified `application_number` and returns it if successful.
+///
+/// The `application_number` must be a U.S. application number (not publication number) without the
+/// country code or punctuation. An API key is required. This key can be obtained
+/// from the USPTO and should be kept secret.
+///
+/// Returns [`UsptoApiError`] if the client creation fails or the download fails.
+///
+/// This function creates a [`UsptoClient`] for a single download. If multiple downloads are
+/// required, creating a single [`UsptoClient`] is more efficient.
+pub async fn download_application_xml(
+  application_number: &str,
+  api_key: &str,
+) -> Result<String, UsptoApiError> {
+  UsptoClient::new(api_key)?
+    .download_application_xml(application_number)
     .await
 }
 
@@ -173,12 +225,12 @@ pub async fn download_patent_xml<T: AsRef<Path>>(
 ///
 /// This function creates a [`UsptoClient`] for a single download. If multiple downloads are
 /// required, creating a single [`UsptoClient`] is more efficient.
-pub async fn download_application_xml<T: AsRef<Path>>(
+pub async fn download_application_xml_to_file<T: AsRef<Path>>(
   application_number: &str,
   xml_path: T,
   api_key: &str,
 ) -> Result<(), UsptoApiError> {
   UsptoClient::new(api_key)?
-    .download_application_xml(application_number, xml_path)
+    .download_application_xml_to_file(application_number, xml_path)
     .await
 }

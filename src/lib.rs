@@ -21,16 +21,18 @@
 //! The default client is asynchronous and designed to work with runtimes like `tokio`.
 //!
 //! ```rust,no_run
-//! # use uspto_xml::download_patent_xml;
+//! # use uspto_xml::download_patent_xml_to_file;
 //! #[tokio::main]
 //! async fn main() {
 //!     let patent_number = "9472120";
 //!     let xml_path = "patent.xml";
 //!     let api_key = "YOUR_USPTO_API_KEY";
 //!
-//!     download_patent_xml(patent_number, xml_path, api_key).await.unwrap();
+//!     download_patent_xml_to_file(patent_number, xml_path, api_key).await.unwrap();
 //! }
 //! ```
+//!
+//! If you just want the XML in a [`String`], you can use [`download_patent_xml`].
 //!
 //! ## Blocking Client
 //!
@@ -54,7 +56,10 @@ mod error;
 mod uspto_data;
 
 pub use crate::{
-  asynchronous::{UsptoClient, download_application_xml, download_patent_xml},
+  asynchronous::{
+    UsptoClient, download_application_xml, download_application_xml_to_file, download_patent_xml,
+    download_patent_xml_to_file,
+  },
   error::UsptoApiError,
 };
 
